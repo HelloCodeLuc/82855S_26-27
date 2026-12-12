@@ -116,6 +116,8 @@ void autonomous() {
 	cascadeGroup2.move_relative(-1.5, 100);
 	pros::delay(800);
 	open_gripper();
+	chassis.moveToPoint((18), (12), 400, {.forwards = false});
+
 }
 
 /**
@@ -145,8 +147,8 @@ bool piston_extended2 = false;
 
 while(true){
 	
-	int mLeft = (master.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y)) + (0.7*master.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_X));
-	int mRight = (master.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y)) - (0.7*master.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_X));
+	int mLeft = (-1*master.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y)) + (0.7*master.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_X));
+	int mRight = (-1*master.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y)) - (0.7*master.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_X));
 
 	left.move(mLeft);
 	right.move(mRight);
