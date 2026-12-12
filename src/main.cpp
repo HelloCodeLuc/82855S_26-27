@@ -101,7 +101,21 @@ void competition_initialize() {}
 */
 void autonomous() {
 	cascadeGroup2.move_relative(-1.5, 100);
+	pros::delay(1200);
 
+	//drive to pin 1
+	cascadeGroup1.move_relative(2,200);
+	cascadeGroup2.move_relative(2, 200);
+	chassis.moveToPoint((0), (12), 1200, { .maxSpeed = 80, .earlyExitRange = 0.1});
+	chassis.turnToHeading(-90, 500);
+	chassis.moveToPoint((20), (12), 1500, {.maxSpeed = 80});
+	chassis.waitUntilDone();
+
+	//score pin 1
+	cascadeGroup1.move_relative(-1.5, 100);
+	cascadeGroup2.move_relative(-1.5, 100);
+	pros::delay(800);
+	open_gripper();
 }
 
 /**
