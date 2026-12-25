@@ -20,7 +20,7 @@ pros::Rotation horizontal_rot(6);
 
 // ---------- LemLib config ----------
 lemlib::Drivetrain drivetrain(&left, &right,
-                              12,                          // track width (in), ~30 holes
+                              12,                          // track width (in), ~24 holes
                               lemlib::Omniwheel::NEW_325,  // CHANGE to your wheel
                               450,                         // drivetrain rpm (after gearing)
                               2);                          // horizontal drift (2 is fine for all-omni/traction mix)
@@ -40,21 +40,21 @@ lemlib::OdomSensors sensors(nullptr, nullptr,
 lemlib::ControllerSettings lateral_controller(10,   // kP
                                               0,    // kI
                                               3,    // kD
-                                              3,    // anti windup
-                                              1,    // small error range (in)
-                                              100,  // small error timeout (ms)
-                                              3,    // large error range (in)
-                                              500,  // large error timeout (ms)
-                                              20);  // max accel (slew)
+                                              0,    // anti windup
+                                              0,    // small error range (in)
+                                              0,  // small error timeout (ms)
+                                              0,    // large error range (in)
+                                              0,  // large error timeout (ms)
+                                              0);  // max accel (slew)
 
 lemlib::ControllerSettings angular_controller(2,    // kP
                                               0,    // kI
-                                              10,   // kD
-                                              3,    // anti windup
-                                              1,    // small error range (deg)
-                                              100,  // small error timeout (ms)
-                                              3,    // large error range (deg)
-                                              500,  // large error timeout (ms)
+                                              13,   // kD
+                                              0,    // anti windup
+                                              0,    // small error range (deg)
+                                              0,  // small error timeout (ms)
+                                              0,    // large error range (deg)
+                                              0,  // large error timeout (ms)
                                               0);   // max accel (slew)
 
 lemlib::ExpoDriveCurve throttle_curve(3, 10, 1.019);  // deadband, min output, expo gain

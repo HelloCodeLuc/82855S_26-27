@@ -5,13 +5,13 @@
 #include "pros/motors.h"
 
 void close_gripper() {
-    clawSolenoid1.set_value(true);
-	clawSolenoid2.set_value(false);
+    clawSolenoid1.set_value(false);
+	clawSolenoid2.set_value(true);
 }
 
 void open_gripper() {
-    clawSolenoid1.set_value(false);
-	clawSolenoid2.set_value(true);
+    clawSolenoid1.set_value(true);
+	clawSolenoid2.set_value(false);
 }
 
 void auton() {
@@ -65,9 +65,9 @@ void initialize() {
 	pros::lcd::initialize();
 	pros::lcd::set_text(1, "Hello PROS User!");
 	chassis.calibrate();
+	chassis.setBrakeMode(pros::E_MOTOR_BRAKE_BRAKE);
 	pros::lcd::register_btn1_cb(on_center_button);
-	clawSolenoid1.set_value(true);
-	clawSolenoid2.set_value(false);
+	close_gripper();
 }
 
 /**
@@ -100,23 +100,34 @@ void competition_initialize() {}
 * from where it left off.
 */
 void autonomous() {
+	chassis.setPose(0, 0, 0);
+	
 	cascadeGroup2.move_relative(-1.5, 100);
 	pros::delay(1200);
 
 	//drive to pin 1
-	cascadeGroup1.move_relative(2,200);
-	cascadeGroup2.move_relative(2, 200);
-	chassis.moveToPoint((0), (12), 1200, { .maxSpeed = 80, .earlyExitRange = 0.1});
-	chassis.turnToHeading(-90, 500);
-	chassis.moveToPoint((20), (12), 1500, {.maxSpeed = 80});
+	cascadeGroup1.move_relative(1,200);
+	cascadeGroup2.move_relative(1, 200);
+	chassis.moveToPoint((0), (14.5), 1200, { .maxSpeed = 80});
 	chassis.waitUntilDone();
+	pros::delay(500);
+	chassis.turnToHeading(-90, 1000);
+	chassis.waitUntilDone();
+	
+	pros::lcd::print(3, "end: %f", chassis.getPose().theta);
+	pros::delay(500);
+	pros::lcd::print(4, "settled: %f", chassis.getPose().theta);
+	
+	chassis.moveToPoint((-20), (14.5), 1500, {.maxSpeed = 60});
+	chassis.waitUntilDone();
+	pros::delay(500);
 
 	//score pin 1
-	cascadeGroup1.move_relative(-1.5, 100);
-	cascadeGroup2.move_relative(-1.5, 100);
+	cascadeGroup1.move_relative(-.8, 100);
+	cascadeGroup2.move_relative(-.8, 100);
 	pros::delay(800);
 	open_gripper();
-	chassis.moveToPoint((18), (12), 400, {.forwards = false});
+	// chassis.moveToPoint((18), (12), 400, {.forwards = false});
 
 }
 
@@ -147,8 +158,8 @@ bool piston_extended2 = false;
 
 while(true){
 	
-	int mLeft = (-1*master.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y)) + (0.7*master.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_X));
-	int mRight = (-1*master.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y)) - (0.7*master.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_X));
+	int mLeft = (1*master.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y)) + (0.7*master.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_X));
+	int mRight = (1*master.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y)) - (0.7*master.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_X));
 
 	left.move(mLeft);
 	right.move(mRight);
