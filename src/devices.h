@@ -12,34 +12,48 @@ pros::MotorGroup cascadeGroup2({12,-19}, pros::MotorGearset::green, pros::v5::Mo
 pros::MotorGroup cascadeGroup1({11, -20}, pros::MotorGearset::green, pros::v5::MotorUnits::rotations); // Cascade dedicated motor group
 pros::adi::DigitalOut clawSolenoid1('A', false);
 pros::adi::DigitalOut clawSolenoid2('C', true);
-pros::Distance distanceSensor(10);
-pros::Optical colourSensor (13);
+pros::Distance distanceSensor(5);
+pros::Optical colourSensor (9);
 
-pros::Imu imu(10);
-pros::Rotation horizontal_rot(6);
+class ScaledIMU : public pros::Imu {
+public:
+    ScaledIMU(int port, double scale)
+        : pros::Imu(port), port(port), scale(scale) {}
+    double get_rotation() const override {
+        return pros::c::imu_get_rotation(port) * scale;
+    }
+private:
+    int port;
+    double scale;
+};
+
+ScaledIMU imu(10, 1.0052);
+pros::Rotation vertical_rot(-8);
 
 // ---------- LemLib config ----------
 lemlib::Drivetrain drivetrain(&left, &right,
                               12,                          // track width (in), ~24 holes
-                              lemlib::Omniwheel::NEW_325,  // CHANGE to your wheel
+                              lemlib::Omniwheel::NEW_325,
                               450,                         // drivetrain rpm (after gearing)
                               2);                          // horizontal drift (2 is fine for all-omni/traction mix)
 
-// Horizontal tracking wheel: set the offset to its distance from the robot's
+// Vertical tracking wheel: set the offset to its distance from the robot's
 // center of rotation, in inches. The sign depends on which side it's on (see the docs).
-lemlib::TrackingWheel horizontal_tracking_wheel(&horizontal_rot,
-                                                2.0, // CHANGE to your tracking wheel
-                                                0);                      // CHANGE offset (in)
+lemlib::TrackingWheel vertical_tracking_wheel(&vertical_rot,
+                                                2.0, 
+                                                0);
 
 // nullptr for vertical = use the drive motors' encoders
-lemlib::OdomSensors sensors(nullptr, nullptr,
-                            &horizontal_tracking_wheel, nullptr,
+lemlib::OdomSensors sensors(&vertical_tracking_wheel, // vertical 1
+                            nullptr,                  // vertical 2
+                            nullptr,                  // horizontal 1
+                            nullptr,                  // horizontal 2
                             &imu);
 
 // Starting PID values. These need tuning (see below).
 lemlib::ControllerSettings lateral_controller(10,   // kP
                                               0,    // kI
-                                              3,    // kD
+                                              12,    // kD
                                               0,    // anti windup
                                               0,    // small error range (in)
                                               0,  // small error timeout (ms)
@@ -47,9 +61,9 @@ lemlib::ControllerSettings lateral_controller(10,   // kP
                                               0,  // large error timeout (ms)
                                               0);  // max accel (slew)
 
-lemlib::ControllerSettings angular_controller(2,    // kP
+lemlib::ControllerSettings angular_controller(3,    // kP
                                               0,    // kI
-                                              13,   // kD
+                                              24,   // kD
                                               0,    // anti windup
                                               0,    // small error range (deg)
                                               0,  // small error timeout (ms)

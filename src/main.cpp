@@ -1,4 +1,5 @@
 #include "main.h"
+#include "lemlib/chassis/chassis.hpp"
 #include "pros/misc.h"
 #include "devices.h"
 #include "lemlib/api.hpp" // IWYU pragma: keep
@@ -64,7 +65,9 @@ pros::lcd::clear_line(2);
 void initialize() {
 	pros::lcd::initialize();
 	pros::lcd::set_text(1, "Hello PROS User!");
+	master.rumble("..");
 	chassis.calibrate();
+	master.rumble("...");
 	chassis.setBrakeMode(pros::E_MOTOR_BRAKE_BRAKE);
 	pros::lcd::register_btn1_cb(on_center_button);
 	close_gripper();
@@ -106,28 +109,38 @@ void autonomous() {
 	pros::delay(1200);
 
 	//drive to pin 1
-	cascadeGroup1.move_relative(1,200);
-	cascadeGroup2.move_relative(1, 200);
-	chassis.moveToPoint((0), (14.5), 1200, { .maxSpeed = 80});
+	chassis.moveToPoint((0), (16), 1000, { .maxSpeed = 80});
 	chassis.waitUntilDone();
-	pros::delay(500);
-	chassis.turnToHeading(-90, 1000);
+	chassis.turnToHeading(90, 600);
 	chassis.waitUntilDone();
 	
+	// IMU scaling reading
 	pros::lcd::print(3, "end: %f", chassis.getPose().theta);
 	pros::delay(500);
 	pros::lcd::print(4, "settled: %f", chassis.getPose().theta);
 	
-	chassis.moveToPoint((-20), (14.5), 1500, {.maxSpeed = 60});
+	//continue driving to pin 1
+	cascadeGroup1.move_relative(0.5,200);
+	cascadeGroup2.move_relative(0.5, 200);
+	chassis.moveToPoint((12), (16), 1500, {.minSpeed = 50, .earlyExitRange = 2});
+	chassis.moveToPoint((16), (16), 600, {.maxSpeed = 20});
 	chassis.waitUntilDone();
 	pros::delay(500);
 
 	//score pin 1
-	cascadeGroup1.move_relative(-.8, 100);
-	cascadeGroup2.move_relative(-.8, 100);
+	cascadeGroup1.move_relative(-.3, 100);
+	cascadeGroup2.move_relative(-.3, 100);
 	pros::delay(800);
 	open_gripper();
-	// chassis.moveToPoint((18), (12), 400, {.forwards = false});
+	chassis.moveToPoint((10), (10), 1000, {.forwards = false});
+	cascadeGroup1.move_relative(-.2, 100);
+	cascadeGroup2.move_relative(-.2, 100);
+	chassis.turnToPoint((19), (4), 800);
+	chassis.moveToPoint((19), (4), 1000, {.maxSpeed = 50});
+	chassis.swingToHeading(180, lemlib::DriveSide::RIGHT, 1000);
+	chassis.waitUntilDone();
+	pros::delay(200);
+	close_gripper();
 
 }
 
@@ -152,6 +165,7 @@ pros::Controller master(pros::E_CONTROLLER_MASTER);
 chassis.setBrakeMode(pros::E_MOTOR_BRAKE_BRAKE);
 cascadeGroup1.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
 cascadeGroup2.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+pros::lcd::print(0, "IMU: %.2f", imu.get_rotation());
 bool piston_extended1 = true;
 bool piston_extended2 = false;
 
