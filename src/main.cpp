@@ -105,42 +105,78 @@ void competition_initialize() {}
 void autonomous() {
 	chassis.setPose(0, 0, 0);
 	
-	cascadeGroup2.move_relative(-1.5, 100);
-	pros::delay(1200);
+	cascadeGroup2.move_relative(-1.5, 120);
+	pros::delay(1100);
 
 	//drive to pin 1
-	chassis.moveToPoint((0), (16), 1000, { .maxSpeed = 80});
-	chassis.waitUntilDone();
-	chassis.turnToHeading(90, 600);
+	chassis.moveToPoint((0), (5), 1000, { .minSpeed = 80});
+	// chassis.waitUntilDone();
+	// chassis.turnToHeading(90, 500);
 	chassis.waitUntilDone();
 	
-	// IMU scaling reading
-	pros::lcd::print(3, "end: %f", chassis.getPose().theta);
-	pros::delay(500);
-	pros::lcd::print(4, "settled: %f", chassis.getPose().theta);
+	// // IMU scaling reading
+	// pros::lcd::print(3, "end: %f", chassis.getPose().theta);
+	// pros::delay(500);
+	// pros::lcd::print(4, "settled: %f", chassis.getPose().theta);
 	
 	//continue driving to pin 1
-	cascadeGroup1.move_relative(0.5,200);
-	cascadeGroup2.move_relative(0.5, 200);
-	chassis.moveToPoint((12), (16), 1500, {.minSpeed = 50, .earlyExitRange = 2});
-	chassis.moveToPoint((16), (16), 600, {.maxSpeed = 20});
+	cascadeGroup1.move_relative(0.6,200);
+	cascadeGroup2.move_relative(0.6, 200);
+	// chassis.moveToPoint((12), (16), 1500, {.minSpeed = 50, .earlyExitRange = 2});
+	// chassis.moveToPoint((16), (16), 600, {.maxSpeed = 20});
+	chassis.moveToPose((20), (16), (90), 2000, {.minSpeed = 60});
 	chassis.waitUntilDone();
-	pros::delay(500);
+	pros::delay(100);
 
 	//score pin 1
-	cascadeGroup1.move_relative(-.3, 100);
-	cascadeGroup2.move_relative(-.3, 100);
-	pros::delay(800);
+	cascadeGroup1.move_relative(-.4, 100);
+	cascadeGroup2.move_relative(-.4, 100);
+	pros::delay(300);
 	open_gripper();
-	chassis.moveToPoint((10), (10), 1000, {.forwards = false});
+
+	//move to stack 1
+	chassis.moveToPoint((10), (18), 600, {.forwards = false});
+	chassis.waitUntilDone();
 	cascadeGroup1.move_relative(-.2, 100);
 	cascadeGroup2.move_relative(-.2, 100);
-	chassis.turnToPoint((19), (4), 800);
-	chassis.moveToPoint((19), (4), 1000, {.maxSpeed = 50});
-	chassis.swingToHeading(180, lemlib::DriveSide::RIGHT, 1000);
+	chassis.turnToPoint((22), (31.5), 600, {.minSpeed = 40, .earlyExitRange = 10});
+	chassis.moveToPoint((19.3), (31.3), 1000, {.maxSpeed = 60});	
 	chassis.waitUntilDone();
 	pros::delay(200);
 	close_gripper();
+	
+	//score stack 1
+	cascadeGroup1.move_relative(0.8, 200);
+	cascadeGroup2.move_relative(0.8, 200);
+	chassis.turnToHeading(120, 600, { .maxSpeed = 80, .minSpeed = 40, .earlyExitRange = 10});
+	chassis.moveToPose((24.5), (19), 180, 1000, {.maxSpeed = 80});
+	chassis.waitUntilDone();
+	cascadeGroup1.move_relative(-.5, 100);
+	cascadeGroup2.move_relative(-.5, 100);
+	pros::delay(200);
+	open_gripper();
+
+	//move to stack 2
+	chassis.moveToPoint((24), (34), 800, { .forwards = false, .minSpeed = 50, .earlyExitRange = 1});
+	cascadeGroup1.move_relative(-.3, 100);
+	cascadeGroup2.move_relative(-.3, 100);
+	chassis.moveToPoint((39.5), (22), 1200, {.maxSpeed = 80});
+	chassis.waitUntilDone();
+	pros::delay(200);
+	close_gripper();
+	pros::delay(200);
+
+	//score stack 2
+	cascadeGroup1.move_relative(1.2,200);
+	cascadeGroup2.move_relative(1.2, 200);
+	chassis.turnToHeading(300, 800, {.minSpeed = 40, .earlyExitRange = 10});
+	chassis.moveToPoint( (28), (16), 1200);
+	chassis.waitUntilDone();
+	pros::delay(500);
+	cascadeGroup1.move_relative(-0.6, 100);
+	cascadeGroup2.move_relative(-0.6, 100);
+	pros::delay(300);
+	open_gripper();
 
 }
 
